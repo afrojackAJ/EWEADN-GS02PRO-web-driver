@@ -1,6 +1,6 @@
-# EWEADN GS02 PRO — WebHID Web Driver
+# EWEADN GS02 PRO: WebHID Web Driver
 
-Zero-build static WebHID configurator for the **EWEADN GS02 PRO** (`0xA8A4:2255` wired USB & `0xA8A5:2255` 2.4G dongle). Works on **Windows, macOS, and Linux** in **Chrome, Edge, Brave, or Opera** — no downloads or installs needed.
+Zero-build static WebHID configurator for the **EWEADN GS02 PRO** (`0xA8A4:2255` wired USB & `0xA8A5:2255` 2.4G dongle). Works on **Windows, macOS, and Linux** in **Chrome, Edge, Brave, or Opera**; no downloads or installs needed.
 
 ## Features
 - **Lighting:** Wave, Neon Cycle, Touring Flash, Yo-Yo Multicolor, Unidirectional Scan, Circular Breathing, Off, plus `"Keep light on while moving"` (wired only).
