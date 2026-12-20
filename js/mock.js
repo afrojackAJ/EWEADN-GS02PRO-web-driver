@@ -56,8 +56,12 @@ export class MockWebDeviceManager {
     return this.getInfo();
   }
 
-  async requestDevice() {
+  async requestDevice(_transport = "auto") {
     return this.getInfo();
+  }
+
+  getAuthorizedTransports() {
+    return { wired: true, dongle: true };
   }
 
   async readBattery() {

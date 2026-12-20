@@ -31,19 +31,27 @@ import {
   verifyRxChecksum,
 } from "./protocol.js";
 
-export const WEBHID_FILTERS = Object.freeze([
+export const WEBHID_WIRED_FILTERS = Object.freeze([
   {
     vendorId: 0xa8a4,
     productId: ALLOWED_PID,
     usagePage: TARGET_USAGE_PAGE,
     usage: TARGET_USAGE,
   },
+]);
+
+export const WEBHID_DONGLE_FILTERS = Object.freeze([
   {
     vendorId: 0xa8a5,
     productId: ALLOWED_PID,
     usagePage: TARGET_USAGE_PAGE,
     usage: TARGET_USAGE,
   },
+]);
+
+export const WEBHID_FILTERS = Object.freeze([
+  ...WEBHID_WIRED_FILTERS,
+  ...WEBHID_DONGLE_FILTERS,
 ]);
 
 function _delay(ms) {
@@ -153,19 +161,43 @@ export class GS02WebDeviceManager {
     return this.getInfo();
   }
 
-  async requestDevice() {
+  async requestDevice(transport = "auto") {
     if (!this.isSupported()) {
       throw new Error("WebHID is not supported in this browser. Use Chrome, Edge, Brave, or Opera.");
     }
-    if (!this._initialized) await this.init();
-    const selected = await this._hidApi.requestDevice({ filters: WEBHID_FILTERS });
-    for (const dev of selected || []) {
+    if (!this._initialized) {
+      this._initialized = true;
+      this._hidApi.addEventListener?.("connect", this._onHidConnect);
+      this._hidApi.addEventListener?.("disconnect", this._onHidDisconnect);
+    }
+    const filters =
+      transport === "wired"
+        ? WEBHID_WIRED_FILTERS
+        : transport === "dongle"
+          ? WEBHID_DONGLE_FILTERS
+          : WEBHID_FILTERS;
+
+    // Invoke requestDevice directly inside the user gesture before any await
+    const selected = await this._hidApi.requestDevice({ filters });
+    const existing = await this._hidApi.getDevices();
+    for (const dev of [...(existing || []), ...(selected || [])]) {
       if (_isMatchingDevice(dev)) {
         await this._attachDevice(dev);
       }
     }
+    if (transport === "dongle") {
+      const { wired } = this._pickDevices();
+      if (!wired) {
+        this._dongleRfOnline = null;
+      }
+    }
     await this._refreshActiveDevice();
     return this.getInfo();
+  }
+
+  getAuthorizedTransports() {
+    const { wired, dongle } = this._pickDevices();
+    return { wired: Boolean(wired), dongle: Boolean(dongle) };
   }
 
   async _attachDevice(dev) {

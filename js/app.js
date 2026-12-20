@@ -126,8 +126,31 @@ function updateHeader(info) {
     batPill.className = "status-pill battery-pill";
   }
 
+  const auth = typeof manager.getAuthorizedTransports === "function"
+    ? manager.getAuthorizedTransports()
+    : { wired: false, dongle: false };
+
+  const showWiredBtn = demoMode || !auth.wired;
+  const showDongleBtn = demoMode || !auth.dongle;
+  const btnWired = $("btnConnectWired");
+  const btnDongle = $("btnConnectDongle");
+  btnWired.classList.toggle("hidden", !showWiredBtn);
+  btnDongle.classList.toggle("hidden", !showDongleBtn);
+  btnWired.classList.toggle(
+    "btn-primary",
+    !connected || (info.transport === "dongle" && !auth.wired)
+  );
+  btnWired.classList.toggle(
+    "btn-secondary",
+    connected && !(info.transport === "dongle" && !auth.wired)
+  );
+
+  $("wiredHintBanner").classList.toggle(
+    "hidden",
+    demoMode || !connected || info.transport !== "dongle" || auth.wired
+  );
+
   $("connectCallout").classList.toggle("hidden", connected);
-  $("btnConnect").classList.toggle("hidden", connected && !demoMode);
   $("btnDisconnect").classList.toggle("hidden", !connected);
   $("btnToggleDemo").textContent = demoMode ? "Exit Demo Mode" : "Enable Demo Mode";
 
@@ -631,19 +654,30 @@ function wireUI() {
     });
   });
 
-  // Connect buttons
-  const doConnect = async () => {
+  // Connect / Pair buttons (explicit per-transport filters)
+  const doConnect = async (transport) => {
     if (demoMode) await setDemoMode(false);
     try {
-      await manager.requestDevice();
+      const info = await manager.requestDevice(transport);
       await syncFromDevice();
+      if (info && info.connected) {
+        toast(`Connected (${TRANSPORT_LABELS[info.transport] || info.transport})`, "ok");
+      }
     } catch (err) {
-      if (err && err.name === "NotFoundError") return; // User canceled picker
+      if (err && err.name === "NotFoundError") {
+        toast("Pairing canceled — no device selected", "info");
+        return;
+      }
       toast(String(err?.message || err), "err");
     }
   };
-  $("btnConnect").addEventListener("click", doConnect);
-  $("btnConnectCallout").addEventListener("click", doConnect);
+  $("btnConnectWired").addEventListener("click", () => doConnect("wired"));
+  $("btnConnectDongle").addEventListener("click", () => doConnect("dongle"));
+  $("btnConnectWiredCallout").addEventListener("click", () => doConnect("wired"));
+  $("btnConnectDongleCallout").addEventListener("click", () => doConnect("dongle"));
+  $("btnPairWiredFromBanner").addEventListener("click", () => doConnect("wired"));
+  $("btnPairWiredBackup").addEventListener("click", () => doConnect("wired"));
+  $("btnPairDongleBackup").addEventListener("click", () => doConnect("dongle"));
   $("btnRefresh").addEventListener("click", syncFromDevice);
 
   // Demo buttons

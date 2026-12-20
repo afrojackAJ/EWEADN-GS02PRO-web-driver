@@ -214,6 +214,11 @@ html, body {
   border: 1px solid rgba(245, 158, 11, 0.35);
   color: #fcd34d;
 }
+.banner-info {
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #bae6fd;
+}
 
 /* Workspace Grid */
 .workspace {
