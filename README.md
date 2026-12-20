@@ -10,33 +10,6 @@ Zero-build static WebHID configurator for the **EWEADN GS02 PRO** (`0xA8A4:2255`
 - **Backup & Restore:** Export/import JSON backups compatible with `GS02PRO.exe`.
 - **Demo Mode:** Try the full interface without plugging in the mouse.
 
-> Note: Bluetooth mode connection status detection requires Windows SetupAPI and is available in the desktop `GS02PRO.exe` app only.
-
-## Host on GitHub Pages (No Git Needed)
-1. Create a new **public** repository on GitHub (e.g. `gs02-pro-web`).
-2. Click **uploading an existing file** and drag the **contents** of this `web/` folder into the repo root (make sure `index.html`, `.nojekyll`, `styles.css`, `js/`, and `assets/` are at the top level).
-3. Click **Commit changes**.
-4. Go to **Settings → Pages → Build and deployment**:
-   - **Source:** Deploy from a branch
-   - **Branch:** `main` / `/ (root)`
-   - Click **Save**.
-5. After ~1 minute, open `https://<your-username>.github.io/<repo-name>/` in Chrome or Edge.
-
-## Host Using Git (Optional)
-```bash
-git init -b main
-git add .
-git commit -m "Initial GS02 PRO WebHID driver"
-git remote add origin https://github.com/<your-username>/<repo-name>.git
-git push -u origin main
-```
-
-## Run Locally
-WebHID requires `https://` or `http://localhost`:
-```bash
-python -m http.server 8080
-```
-Then open `http://localhost:8080` in Chrome or Edge.
 
 ## Unit Tests
 ```bash
