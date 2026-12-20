@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EWEADN GS02 PRO</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="./assets/favicon.svg" alt="" class="brand-icon" width="32" height="32" />
+        <h1 class="brand-title">EWEADN GS02 PRO</h1>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="status-pill battery-pill" id="batteryPill" title="Battery level">
+          <svg class="battery-svg" id="batteryIcon" viewBox="0 0 28 16" width="24" height="14" aria-hidden="true">
+            <rect x="1" y="2" width="22" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <rect x="24" y="5.5" width="2.5" height="5" rx="1" fill="currentColor"/>
+            <rect id="batteryFill" x="3.5" y="4.5" width="0" height="7" rx="1.5" fill="currentColor"/>
+            <path id="batteryBolt" d="M13 3.2 L9.5 8.5 H12.3 L11.2 12.8 L15.2 7.2 H12.4 Z" fill="#050507" stroke="#050507" stroke-width="0.4" style="display:none"/>
+          </svg>
+          <span id="batteryPct">--</span>
+        </div>
+
+        <div class="status-pill transport-pill is-disconnected" id="transportPill">
+          <span class="transport-icon" id="transportIcon" aria-hidden="true"></span>
+          <span id="transportLabel">Disconnected</span>
+        </div>
+
+        <button class="btn btn-primary" id="btnConnect" type="button">Connect Mouse</button>
+        <button class="btn btn-icon" id="btnRefresh" type="button" title="Refresh from device" aria-label="Refresh">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 10a7 7 0 1 1-2.05-4.95"/>
+            <polyline points="17 3 17 7 13 7"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Unsupported Browser Banner -->
+    <div class="banner banner-warn hidden" id="unsupportedBanner">
+      <span>WebHID requires a Chromium browser (Chrome, Edge, Brave, or Opera) over HTTPS or localhost.</span>
+      <button class="btn btn-secondary btn-sm" id="btnDemoFromBanner" type="button">Try Demo Mode</button>
+    </div>
+
+    <!-- Main Layout -->
+    <div class="workspace">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="mouse-showcase">
+          <div class="mouse-glow" id="mouseGlow"></div>
+          <img src="./assets/gs02pro_mouse.png" alt="EWEADN GS02 PRO" class="mouse-img" />
+        </div>
+
+        <nav class="nav-tabs" role="tablist" aria-label="Settings sections">
+          <button class="nav-tab is-active" data-tab="lighting" role="tab" aria-selected="true" type="button">
+            <span>Lighting</span>
+          </button>
+          <button class="nav-tab" data-tab="performance" role="tab" aria-selected="false" type="button">
+            <span>Performance</span>
+          </button>
+          <button class="nav-tab" data-tab="keys" role="tab" aria-selected="false" type="button">
+            <span>Key Remapping</span>
+          </button>
+          <button class="nav-tab" data-tab="backup" role="tab" aria-selected="false" type="button">
+            <span>Backup &amp; Info</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <span class="save-indicator" id="saveStatus">Not connected</span>
+        </div>
+      </aside>
+
+      <!-- Content Area -->
+      <main class="content">
+        <!-- Empty / Connect prompt shown above disabled tabs when disconnected -->
+        <div class="connect-callout hidden" id="connectCallout">
+          <div>
+            <strong>Connect your EWEADN GS02 PRO</strong>
+            <p>Click <em>Connect Mouse</em> and choose the wired mouse or 2.4G dongle in the browser prompt.</p>
+          </div>
+          <div class="connect-callout-actions">
+            <button class="btn btn-primary" id="btnConnectCallout" type="button">Connect Mouse</button>
+            <button class="btn btn-secondary" id="btnDemoCallout" type="button">Demo Mode</button>
+          </div>
+        </div>
+
+        <!-- TAB: LIGHTING -->
+        <section class="tab-panel is-active" id="tab-lighting" role="tabpanel">
+          <div class="section-head">
+            <h2>Lighting Effects</h2>
+          </div>
+
+          <div class="mode-grid" id="lightModeGrid"></div>
+
+          <div class="card setting-row-card">
+            <div class="setting-row">
+              <div class="setting-meta">
+                <div class="setting-title">Keep light on while moving</div>
+                <div class="setting-desc">Not supported on 2.4G or Bluetooth modes, only wired</div>
+              </div>
+              <label class="toggle" aria-label="Keep light on while moving">
+                <input type="checkbox" id="toggleMoveLight" />
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: PERFORMANCE -->
+        <section class="tab-panel" id="tab-performance" role="tabpanel">
+          <div class="section-head">
+            <h2>DPI Stages</h2>
+            <div class="stage-count-wrap">
+              <span class="muted-label">Stages</span>
+              <div class="pill-group" id="dpiCountGroup"></div>
+            </div>
+          </div>
+
+          <div class="dpi-grid" id="dpiGrid"></div>
+
+          <div class="card dpi-editor-card">
+            <div class="dpi-editor-head">
+              <div class="dpi-editor-title">
+                <span class="stage-dot" id="editorStageDot"></span>
+                <span id="editorStageLabel">Stage 1</span>
+              </div>
+              <div class="stepper">
+                <button class="btn btn-icon btn-sm" id="btnDpiMinus" type="button" aria-label="Decrease DPI">−</button>
+                <input type="number" id="inputDpiValue" min="200" max="24000" step="50" class="dpi-input" />
+                <button class="btn btn-icon btn-sm" id="btnDpiPlus" type="button" aria-label="Increase DPI">+</button>
+                <span class="unit">DPI</span>
+              </div>
+            </div>
+            <div class="preset-chips" id="dpiPresetChips"></div>
+          </div>
+
+          <div class="section-head section-head-spaced">
+            <h2>Sensor &amp; Polling</h2>
+          </div>
+
+          <div class="perf-grid">
+            <div class="card">
+              <div class="setting-title">Polling Rate</div>
+              <div class="pill-group pill-group-stretch" id="reportRateGroup"></div>
+            </div>
+
+            <div class="card">
+              <div class="setting-title">Lift-Off Distance (LOD)</div>
+              <div class="pill-group pill-group-stretch" id="lodGroup"></div>
+            </div>
+
+            <div class="card setting-row">
+              <div class="setting-meta">
+                <div class="setting-title">Idle Sleep Timer</div>
+                <div class="setting-desc">Minutes before sleep (0 = never)</div>
+              </div>
+              <div class="stepper">
+                <input type="number" id="inputSleepMin" min="0" max="100" step="1" class="num-input" />
+                <span class="unit">min</span>
+              </div>
+            </div>
+
+            <div class="card setting-row">
+              <div class="setting-meta">
+                <div class="setting-title">Button Debounce</div>
+                <div class="setting-desc">Click response delay</div>
+              </div>
+              <div class="stepper">
+                <input type="number" id="inputKeyRespond" min="0" max="255" step="1" class="num-input" />
+                <span class="unit">ms</span>
+              </div>
+            </div>
+
+            <div class="card setting-row">
+              <div class="setting-meta">
+                <div class="setting-title">Move / Click Wake</div>
+                <div class="setting-desc">Off = click to wake only</div>
+              </div>
+              <label class="toggle" aria-label="Move or click wake">
+                <input type="checkbox" id="toggleWakeup" />
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              </label>
+            </div>
+
+            <div class="card setting-row">
+              <div class="setting-meta">
+                <div class="setting-title">Reverse Scroll</div>
+                <div class="setting-desc">Invert scroll wheel direction</div>
+              </div>
+              <label class="toggle" aria-label="Reverse scroll">
+                <input type="checkbox" id="toggleScroll" />
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              </label>
+            </div>
+
+            <div class="card setting-row">
+              <div class="setting-meta">
+                <div class="setting-title">Angle Snapping</div>
+                <div class="setting-desc">Line correction filter</div>
+              </div>
+              <label class="toggle" aria-label="Angle snapping">
+                <input type="checkbox" id="toggleLineCorrection" />
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              </label>
+            </div>
+
+            <div class="card setting-row">
+              <div class="setting-meta">
+                <div class="setting-title">Motion Sync</div>
+                <div class="setting-desc">Sync sensor reads to USB polling</div>
+              </div>
+              <label class="toggle" aria-label="Motion sync">
+                <input type="checkbox" id="toggleMotionSync" />
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: KEY REMAPPING -->
+        <section class="tab-panel" id="tab-keys" role="tabpanel">
+          <div class="section-head">
+            <h2>Key Remapping</h2>
+            <button class="btn btn-secondary btn-sm" id="btnResetKeys" type="button">Reset Keys to Default</button>
+          </div>
+
+          <div class="keys-layout">
+            <div class="slot-list" id="keySlotList"></div>
+
+            <div class="card key-editor-card">
+              <div class="key-editor-head">
+                <div class="setting-title" id="keyEditorTitle">Right Click</div>
+                <span class="badge" id="keyEditorCurrent">Right Click</span>
+              </div>
+
+              <div class="cat-tabs" id="keyCategoryTabs"></div>
+
+              <div class="preset-grid" id="keyPresetGrid"></div>
+
+              <div class="custom-key-panel hidden" id="customKeyPanel">
+                <div class="mod-row" id="keyModRow">
+                  <button class="pill" data-mod="1" type="button">Ctrl</button>
+                  <button class="pill" data-mod="2" type="button">Shift</button>
+                  <button class="pill" data-mod="4" type="button">Alt</button>
+                  <button class="pill" data-mod="8" type="button">Win</button>
+                </div>
+
+                <div class="custom-key-controls">
+                  <select id="selectHidKey" class="select-input" aria-label="Keyboard key"></select>
+                  <button class="btn btn-secondary" id="btnCaptureKey" type="button">Press Any Key</button>
+                  <button class="btn btn-primary" id="btnApplyCustomKey" type="button">Apply</button>
+                </div>
+                <div class="setting-desc" id="captureHint">Select modifiers + key, or click Press Any Key to capture.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: BACKUP & INFO -->
+        <section class="tab-panel" id="tab-backup" role="tabpanel">
+          <div class="section-head">
+            <h2>Backup &amp; Info</h2>
+          </div>
+
+          <div class="backup-grid">
+            <div class="card">
+              <div class="setting-title">Configuration Backup</div>
+              <p class="setting-desc">Exports and restores the same JSON format as the desktop app.</p>
+              <div class="btn-row">
+                <button class="btn btn-primary" id="btnExportBackup" type="button">Download Backup (.json)</button>
+                <label class="btn btn-secondary file-btn" for="inputImportBackup">Restore Backup (.json)</label>
+                <input type="file" id="inputImportBackup" accept="application/json,.json" hidden />
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="setting-title">Factory Defaults</div>
+              <p class="setting-desc">Restores Wave lighting, 1000 Hz polling, 400–3200 DPI, and default wake settings.</p>
+              <div class="btn-row">
+                <button class="btn btn-danger" id="btnFactoryReset" type="button">Restore Factory Defaults</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="setting-title">Device Information</div>
+              <dl class="info-list">
+                <div><dt>Connection</dt><dd id="infoTransport">Disconnected</dd></div>
+                <div><dt>USB ID</dt><dd id="infoVidPid">—</dd></div>
+                <div><dt>Version</dt><dd id="infoVersion">—</dd></div>
+                <div><dt>Firmware</dt><dd id="infoFirmware">—</dd></div>
+              </dl>
+            </div>
+
+            <div class="card">
+              <div class="setting-title">Browser &amp; Demo</div>
+              <p class="setting-desc">Works in Chrome, Edge, Brave, and Opera over HTTPS or localhost. Bluetooth mode status detection is desktop-app only.</p>
+              <div class="btn-row">
+                <button class="btn btn-secondary" id="btnToggleDemo" type="button">Enable Demo Mode</button>
+                <button class="btn btn-secondary hidden" id="btnDisconnect" type="button">Disconnect</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
