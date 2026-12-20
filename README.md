@@ -11,7 +11,4 @@ Zero-build static WebHID configurator for the **EWEADN GS02 PRO** (`0xA8A4:2255`
 - **Demo Mode:** Try the full interface without plugging in the mouse.
 
 
-## Unit Tests
-```bash
-node --test tests/protocol.test.mjs
 ```
